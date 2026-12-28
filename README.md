@@ -4,9 +4,9 @@ Connects AI agents such as Claude Code, Cursor and GitHub Copilot to the [Grula 
 
 - **write the integration**: find API operations, read their exact contracts, and read guides on lookups, caching, webhooks and errors
 - **check it against real data**: look up prices and see how they came about, find driver values, and see which lookups found no price
-- **prepare price changes**: put them in a Price Release and submit it for review
+- **prepare price changes**: put them in a Price Release, test them against agreed prices, and submit it for review
 
-It can't approve or publish a Price Release, or change live prices directly. A person does that in Grula.
+It can't approve or publish a Price Release, accept a difference from a Price Test, or change live prices directly. A person does that in Grula.
 
 It runs on your computer and needs Node.js 22 or newer.
 
@@ -97,6 +97,7 @@ With only one Environment, reading uses it without asking. Creating or changing 
 | `look_up_prices`, `list_lookups_without_price` | Prices, and lookups that found none |
 | `find_driver_values`, `find_price_lists`, `find_price_adjustments` | What prices are made of |
 | `list_price_releases`, `get_price_release` | See Price Releases |
+| `run_price_tests` | Compare agreed prices with live ones, or with those of a Price Release |
 | `create_price_release`, `edit_price_release`, `refresh_price_release`, `submit_price_release`, `withdraw_price_release` | Prepare one and submit it |
 | `save_price_list_in_release`, `save_price_adjustment_in_release`, `change_many_prices_in_release`, `end_in_release`, `remove_change_from_release` | Change what is in it |
 | `preview_price_file_in_release`, `import_price_file_into_release` | Import a CSV file from the project folder |

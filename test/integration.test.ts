@@ -36,6 +36,8 @@ test('searching finds operations by the words of Grula, not only by those of the
     'pricing version': 'GetPricingVersion',
     'customer deals': 'GetCustomerDeals',
     'publish price release': 'PublishPriceRelease',
+    'run price tests': 'GetPriceTests',
+    'accept a price difference': 'AcceptPriceDifferences',
     'import price file': 'ImportPriceFile',
     'driver values': 'GetDriverItems',
   };

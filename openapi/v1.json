@@ -4008,6 +4008,43 @@
         ]
       }
     },
+    "/api/v1/price-tests/availability": {
+      "get": {
+        "tags": [
+          "Price tests"
+        ],
+        "summary": "Says whether price tests are switched on for the Environment's Organization.",
+        "operationId": "GetPriceTestAvailability",
+        "parameters": [
+          {
+            "name": "environmentId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceTestAvailability"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/personal-access-tokens": {
       "post": {
         "tags": [
@@ -7113,10 +7150,693 @@
           }
         ]
       }
+    },
+    "/api/v1/price-tests": {
+      "get": {
+        "tags": [
+          "Price tests"
+        ],
+        "summary": "Runs all price tests against the live prices of this moment and returns them with the result.",
+        "operationId": "GetPriceTests",
+        "parameters": [
+          {
+            "name": "environmentId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceTestsReadModel"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Price tests"
+        ],
+        "summary": "Creates a price test: a lookup and the net unit price it must return from a day on.",
+        "operationId": "CreatePriceTest",
+        "parameters": [
+          {
+            "name": "X-Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePriceTestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/price-tests/{id}": {
+      "get": {
+        "tags": [
+          "Price tests"
+        ],
+        "summary": "Gets a price test with all its expected prices.",
+        "operationId": "GetPriceTest",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "environmentId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceTest"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Price tests"
+        ],
+        "summary": "Changes the reason and the expected prices of a price test. What it looks up can't change.",
+        "operationId": "UpdatePriceTest",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePriceTestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Price tests"
+        ],
+        "summary": "Deletes a price test. What published price releases say about it stays.",
+        "operationId": "DeletePriceTest",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "environmentId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/price-tests/export": {
+      "get": {
+        "tags": [
+          "Price tests"
+        ],
+        "summary": "Exports all price tests as a CSV file with one row per expected price.",
+        "operationId": "ExportPriceTests",
+        "parameters": [
+          {
+            "name": "environmentId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "useDecimalComma",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/price-tests/import/preview": {
+      "post": {
+        "tags": [
+          "Price tests"
+        ],
+        "summary": "Shows how many price tests a CSV file would add or change, and every problem in it. Nothing is stored.",
+        "operationId": "PreviewPriceTestFile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriceTestFileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceTestFilePreviewReadModel"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/price-tests/import": {
+      "post": {
+        "tags": [
+          "Price tests"
+        ],
+        "summary": "Imports price tests from a CSV file: all of them or none. Tests missing from the file stay as they are.",
+        "operationId": "ImportPriceTests",
+        "parameters": [
+          {
+            "name": "X-Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriceTestFileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceTestImportReadModel"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/price-releases/{releaseId}/price-tests": {
+      "get": {
+        "tags": [
+          "Price tests"
+        ],
+        "summary": "Runs all price tests against an open price release, or returns the result a published one was published with.",
+        "operationId": "GetPriceReleaseTests",
+        "parameters": [
+          {
+            "name": "releaseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "environmentId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceReleaseTestsReadModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/price-releases/{releaseId}/price-tests/accept": {
+      "post": {
+        "tags": [
+          "Price tests"
+        ],
+        "summary": "Accepts prices that differ from what price tests expect. Publishing makes them the expected prices.",
+        "operationId": "AcceptPriceDifferences",
+        "parameters": [
+          {
+            "name": "releaseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptPriceDifferencesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Price tests"
+        ],
+        "summary": "Takes back the acceptance of one difference.",
+        "operationId": "WithdrawAcceptance",
+        "parameters": [
+          {
+            "name": "releaseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "environmentId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "priceTestId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "X-Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
     "schemas": {
+      "AcceptPriceDifferencesRequest": {
+        "required": [
+          "environmentId",
+          "version",
+          "reason",
+          "differences"
+        ],
+        "type": "object",
+        "properties": {
+          "environmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "differences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DifferenceToAccept"
+            }
+          }
+        }
+      },
       "AlertInstanceReadModel": {
         "type": "object",
         "properties": {
@@ -7824,6 +8544,49 @@
           }
         }
       },
+      "CreatePriceTestRequest": {
+        "required": [
+          "environmentId",
+          "priceDrivers",
+          "currencyThreeLetterCode",
+          "reason",
+          "expectedPrices"
+        ],
+        "type": "object",
+        "properties": {
+          "environmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "priceDrivers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriceDriver"
+            }
+          },
+          "currencyThreeLetterCode": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "expectedPrices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpectedPriceTerms"
+            }
+          },
+          "quantity": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double",
+            "default": 1
+          }
+        }
+      },
       "CreatePricingPolicyDriverItemDto": {
         "required": [
           "pricingPolicyDriverId",
@@ -8188,6 +8951,49 @@
         "properties": {
           "version": {
             "type": "string"
+          }
+        }
+      },
+      "DifferenceToAccept": {
+        "required": [
+          "priceTestId",
+          "from",
+          "to",
+          "expectedNetPrice",
+          "proposedNetPrice"
+        ],
+        "type": "object",
+        "properties": {
+          "priceTestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "expectedNetPrice": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "proposedNetPrice": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
           }
         }
       },
@@ -8571,6 +9377,61 @@
           },
           "version": {
             "type": "string"
+          }
+        }
+      },
+      "ExpectedPrice": {
+        "required": [
+          "validFrom",
+          "netPrice"
+        ],
+        "type": "object",
+        "properties": {
+          "validFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "netPrice": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "priceReleaseId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "comment": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ExpectedPriceTerms": {
+        "required": [
+          "validFrom",
+          "netPrice"
+        ],
+        "type": "object",
+        "properties": {
+          "validFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "netPrice": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
           }
         }
       },
@@ -10730,6 +11591,7 @@
           "EditPriceReleases",
           "ApprovePriceReleases",
           "PublishPriceReleases",
+          "ChangePriceTests",
           "ChangeAlerts",
           "ManageWebhookEndpoints",
           "ManageMemberships"
@@ -12188,7 +13050,9 @@
           "Return",
           "Approve",
           "Publish",
-          "Undo"
+          "Undo",
+          "AcceptDifferences",
+          "WithdrawAcceptance"
         ]
       },
       "PriceReleaseSummaryReadModel": {
@@ -12229,6 +13093,69 @@
           }
         }
       },
+      "PriceReleaseTestsReadModel": {
+        "required": [
+          "wasTested",
+          "testCount",
+          "passedCount",
+          "openCount",
+          "acceptedCount",
+          "alreadyFailingCount",
+          "differences"
+        ],
+        "type": "object",
+        "properties": {
+          "wasTested": {
+            "type": "boolean"
+          },
+          "testCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "passedCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "openCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "acceptedCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "alreadyFailingCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "differences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriceTestDifferenceReadModel"
+            }
+          }
+        }
+      },
       "PriceReleaseUndoPreviewReadModel": {
         "required": [
           "pricingVersion",
@@ -12262,6 +13189,24 @@
             "items": {
               "$ref": "#/components/schemas/PriceReleaseLeftItemReadModel"
             }
+          },
+          "restoredTestCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
+          },
+          "leftTestCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
           }
         }
       },
@@ -12387,6 +13332,455 @@
             "format": "double"
           }
         }
+      },
+      "PriceTest": {
+        "required": [
+          "id",
+          "environmentId",
+          "priceDrivers",
+          "currencyThreeLetterCode",
+          "quantity",
+          "reason",
+          "expectedPrices"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "environmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "priceDrivers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriceDriver"
+            }
+          },
+          "currencyThreeLetterCode": {
+            "type": "string"
+          },
+          "quantity": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "expectedPrices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpectedPrice"
+            }
+          },
+          "version": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PriceTestAvailability": {
+        "required": [
+          "enabled"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PriceTestDifferenceReadModel": {
+        "required": [
+          "priceTestId",
+          "priceDrivers",
+          "currencyThreeLetterCode",
+          "quantity",
+          "reason",
+          "from",
+          "to",
+          "expectedNetPrice",
+          "currentNetPrice",
+          "proposedNetPrice",
+          "status",
+          "acceptedReason",
+          "acceptedBy"
+        ],
+        "type": "object",
+        "properties": {
+          "priceTestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "priceDrivers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriceDriver"
+            }
+          },
+          "currencyThreeLetterCode": {
+            "type": "string"
+          },
+          "quantity": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "expectedNetPrice": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "currentNetPrice": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "proposedNetPrice": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PriceTestDifferenceStatus"
+          },
+          "acceptedReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "acceptedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PriceTestDifferenceStatus": {
+        "enum": [
+          "Open",
+          "Accepted",
+          "AlreadyFailing"
+        ]
+      },
+      "PriceTestFilePreviewReadModel": {
+        "required": [
+          "newTestCount",
+          "changedTestCount",
+          "unchangedTestCount",
+          "problems",
+          "problemCount"
+        ],
+        "type": "object",
+        "properties": {
+          "newTestCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "changedTestCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "unchangedTestCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriceTestFileProblemReadModel"
+            }
+          },
+          "problemCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "PriceTestFileProblem": {
+        "enum": [
+          "NoRows",
+          "TooManyRows",
+          "NotUtf8",
+          "UnclosedQuote",
+          "EmptyOrRepeatedColumn",
+          "MissingColumn",
+          "UnknownColumn",
+          "NoDriverColumn",
+          "WrongValueCount",
+          "NoDriverValue",
+          "UnknownDriverValue",
+          "InvalidCurrency",
+          "InvalidQuantity",
+          "InvalidPrice",
+          "InvalidDate",
+          "MissingReason",
+          "ReasonTooLong",
+          "OtherReason",
+          "RepeatedRow",
+          "TooManyTests",
+          "TooManyExpectedPrices"
+        ]
+      },
+      "PriceTestFileProblemReadModel": {
+        "required": [
+          "problem"
+        ],
+        "type": "object",
+        "properties": {
+          "problem": {
+            "$ref": "#/components/schemas/PriceTestFileProblem"
+          },
+          "rowNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "column": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "value": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "otherRowNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "PriceTestFileRequest": {
+        "required": [
+          "environmentId",
+          "csv"
+        ],
+        "type": "object",
+        "properties": {
+          "environmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "csv": {
+            "type": "string"
+          }
+        }
+      },
+      "PriceTestImportReadModel": {
+        "required": [
+          "newTestCount",
+          "changedTestCount"
+        ],
+        "type": "object",
+        "properties": {
+          "newTestCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "changedTestCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "PriceTestReadModel": {
+        "required": [
+          "id",
+          "priceDrivers",
+          "currencyThreeLetterCode",
+          "quantity",
+          "reason",
+          "expectedPrices",
+          "status",
+          "expectedNetPrice",
+          "currentNetPrice",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "priceDrivers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriceDriver"
+            }
+          },
+          "currencyThreeLetterCode": {
+            "type": "string"
+          },
+          "quantity": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "expectedPrices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpectedPrice"
+            }
+          },
+          "status": {
+            "$ref": "#/components/schemas/PriceTestStatus"
+          },
+          "expectedNetPrice": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "currentNetPrice": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "PriceTestsReadModel": {
+        "required": [
+          "pricingDate",
+          "passedCount",
+          "failedCount",
+          "notStartedCount",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "pricingDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "passedCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "failedCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "notStartedCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriceTestReadModel"
+            }
+          }
+        }
+      },
+      "PriceTestStatus": {
+        "enum": [
+          "Passed",
+          "Failed",
+          "NotStarted"
+        ]
       },
       "PricingPolicyDriver": {
         "required": [
@@ -13602,6 +14996,33 @@
           }
         }
       },
+      "UpdatePriceTestRequest": {
+        "required": [
+          "environmentId",
+          "reason",
+          "expectedPrices",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "environmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "expectedPrices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpectedPriceTerms"
+            }
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
       "UpdatePricingPolicyDriverRequest": {
         "required": [
           "driverId",
@@ -13886,6 +15307,9 @@
     },
     {
       "name": "Price releases"
+    },
+    {
+      "name": "Price tests"
     },
     {
       "name": "PersonalAccessTokens"

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { getActionName } from './actions.ts';
-import { GrulaError } from './errors.ts';
+import { explainNotFound } from './features.ts';
 import { type Environment, pageSize, type Schemas, type Session } from './session.ts';
 import { groupDrivers, withoutEmpty } from './tool.ts';
 
@@ -67,23 +67,8 @@ export class ReleaseApi {
     };
   }
 
-  async #explainNotFound<T>(request: Promise<T>): Promise<T> {
-    try {
-      return await request;
-    } catch (error) {
-      if (error instanceof GrulaError && error.code === 'not_found' && !(await this.#isEnabled())) {
-        throw new GrulaError('feature_off', `Price Releases are switched off for ${this.environment.organization.name}.`);
-      }
-
-      throw error;
-    }
-  }
-
-  async #isEnabled(): Promise<boolean> {
-    const { enabled } = await this.#session.client
-      .getJson<{ enabled: boolean }>('/api/v1/price-releases/availability', [['environmentId', this.environment.id]], this.environment.organization.id)
-      .catch(() => ({ enabled: true }));
-    return enabled;
+  #explainNotFound<T>(request: Promise<T>): Promise<T> {
+    return explainNotFound(this.#session, this.environment, 'priceReleases', request);
   }
 }
 

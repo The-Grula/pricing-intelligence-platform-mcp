@@ -24,6 +24,7 @@ const readTools = [
   'look_up_prices',
   'preview_price_file_in_release',
   'read_guide',
+  'run_price_tests',
   'search_api',
 ];
 
@@ -41,7 +42,7 @@ const changeTools = [
   'withdraw_price_release',
 ];
 
-test('the tools are these, and none of them can approve, publish or undo', async () => {
+test('the tools are these, and none of them can approve, publish, undo or accept a difference', async () => {
   const { tools } = await (await api.connect()).listTools();
   assert.deepEqual(tools.map(({ name }) => name).toSorted(), [...readTools, ...changeTools].toSorted());
   assert.deepEqual(tools.filter(({ annotations }) => annotations?.readOnlyHint).map(({ name }) => name).toSorted(), readTools);
@@ -56,7 +57,7 @@ test('GRULA_READ_ONLY hides every tool that changes something', async () => {
 
 test('starting the server and listing its tools needs no token and sends nothing', async () => {
   const client = await api.connect({ GRULA_TOKEN: '' });
-  assert.equal((await client.listTools()).tools.length, 23);
+  assert.equal((await client.listTools()).tools.length, 24);
   assert.match(client.getInstructions() ?? '', /A person approves and publishes it/);
   assert.equal(api.requests.length, 0);
 });
@@ -93,6 +94,7 @@ test('get_access shows the Role and features, and not the token', async () => {
     .on('GET /api/v1/identity/me', { body: { name: 'Anna', email: 'anna@example.com' } })
     .on(`GET /api/v1/organizations/${organizationId}/memberships/mine`, { body: { role: 'Editor', permissions: ['EditPriceReleases'] } })
     .on('GET /api/v1/price-releases/availability', { body: { enabled: true } })
+    .on('GET /api/v1/price-tests/availability', { body: { enabled: true } })
     .on('GET /api/v1/price-files/availability', { body: { enabled: false } })
     .on('GET /api/v1/customer-deals/availability', { body: { enabled: false } });
   const result = await api.call('get_access');
@@ -107,7 +109,7 @@ test('get_access shows the Role and features, and not the token', async () => {
         name: 'ACME',
         role: 'Editor',
         permissions: ['EditPriceReleases'],
-        environments: [{ id: environmentId, name: 'Production', features: { priceReleases: true, priceFiles: false, customerDeals: false } }],
+        environments: [{ id: environmentId, name: 'Production', features: { priceReleases: true, priceTests: true, priceFiles: false, customerDeals: false } }],
       },
     ],
   });

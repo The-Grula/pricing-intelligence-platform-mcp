@@ -14,7 +14,7 @@ const statuses = ['Draft', 'InReview', 'Approved', 'Published', 'Undone'] as con
 const environmentId = optionalEnvironmentId.describe('The Environment. Leave it out only if one is configured.');
 const releaseId = uuid.describe('The ID of the Price Release.');
 const back = 'If the Price Release was in review or approved, it becomes a draft again. Live prices do not change.';
-const nextStep = 'Call get_price_release and check the changes before you submit it.';
+const nextStep = 'Call get_price_release and check the changes before you submit it. If Price Tests are switched on, also call run_price_tests with the releaseId.';
 
 const currency = z.string().length(3).toUpperCase();
 const limit = z.number().min(0).nullable().optional();

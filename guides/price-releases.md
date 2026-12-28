@@ -13,14 +13,16 @@ Check that the feature is on with `GET /api/v1/price-releases/availability`. Whi
 | Add or change a Price Adjustment | `PUT /api/v1/price-releases/{id}/discounts` | Editor |
 | Import a Price File | `POST /api/v1/price-releases/{id}/import` | Editor |
 | Check the changes and problems | `GET /api/v1/price-releases/{id}` | Viewer |
+| Run the Price Tests | `GET /api/v1/price-releases/{releaseId}/price-tests` | Viewer |
 | Hand it over for review | `POST /api/v1/price-releases/{id}/submit` | Editor |
+| Accept differences | `POST /api/v1/price-releases/{releaseId}/price-tests/accept` | Manager |
 | Approve | `POST /api/v1/price-releases/{id}/approve` | Manager |
 | Publish | `POST /api/v1/price-releases/{id}/publish` | Manager |
 | Undo | `POST /api/v1/price-releases/{id}/undo` | Manager |
 
 Each Role includes the ones before it: Viewer, Editor, Manager, Administrator.
 
-The MCP tools go up to submitting. Approving, publishing and undoing are for a person in Grula.
+The MCP tools go up to submitting. Accepting differences, approving, publishing and undoing are for a person in Grula.
 
 ## Rules that are easy to miss
 
@@ -32,6 +34,18 @@ The MCP tools go up to submitting. Approving, publishing and undoing are for a p
 - **Problems with `isBlocking` must be solved first.** `OutOfDate` means that live prices changed since they were added; `POST /api/v1/price-releases/{id}/refresh` takes them over.
 - **The Effective Date is a day in UTC**, today or later. Publishing can happen before it. The new prices can then be looked up at once for days from the Effective Date on.
 - **A release holds at most 1000 changes.**
+
+## Price Tests
+
+A Price Test records a lookup and its Expected Price: the net unit price the lookup must return from a day on. Check that the feature is on with `GET /api/v1/price-tests/availability`. It needs Price Releases too. While it is off, the other addresses answer 404.
+
+- **They hold up approving and publishing, not submitting.** While a difference has the status `Open`, both answer 400 with the code `PriceTestsFailing`. Either correct the release, or a Manager accepts the difference with a reason.
+- **An acceptance covers exactly those days and prices.** Send `priceTestId`, `from`, `to`, `expectedNetPrice` and `proposedNetPrice` back as you read them, with the `version` of the release. If one of them changes later, the difference is open again.
+- **A lookup without a price can't be accepted.** Its `proposedNetPrice` is null.
+- **Publishing makes accepted prices the Expected Prices.** Undoing the release brings the earlier ones back.
+- **`AlreadyFailing` only warns.** The live price is wrong too, and the release doesn't change it.
+- **Changes made directly to live prices aren't held up.** `GET /api/v1/price-tests` runs all tests against the live prices of this moment.
+- **Updating a Price Test replaces all its Expected Prices.** What it looks up can't change. Setting up Price Tests needs a Manager.
 
 ## Price Files
 

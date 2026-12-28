@@ -10,7 +10,7 @@ import { callTool } from '../test/fake-api.ts';
 
 interface Environment {
   id: string;
-  features: { priceReleases: boolean };
+  features: { priceReleases: boolean; priceTests: boolean };
 }
 
 interface PriceList {
@@ -100,13 +100,20 @@ test('a Price Release from creation to review and back', async (context) => {
     writeFileSync(join(folder, 'prices.csv'), 'currency,amount\nEUR,1\n');
     await succeed('preview_price_file_in_release', { releaseId, path: 'prices.csv' });
 
+    if (environment.features.priceTests) {
+      const live = await succeed<{ passedCount: number }>('run_price_tests');
+      const tested = await succeed<{ wasTested: boolean }>('run_price_tests', { releaseId });
+      assert.ok(live.passedCount >= 0 && tested.wasTested);
+    }
+
     await succeed('submit_price_release', { releaseId, version: draft.version });
     assert.equal((await getRelease()).status, 'InReview');
     await succeed('withdraw_price_release', { releaseId });
     await succeed('remove_change_from_release', { releaseId, changeId: change.changeId });
     assert.deepEqual((await getRelease()).changes, []);
   } finally {
-    const response = await fetch(`${apiUrl}/api/v1/price-releases/${releaseId}?environmentId=${environment.id}`, {
+    const query = new URLSearchParams({ environmentId: environment.id, version: (await getRelease()).version });
+    const response = await fetch(`${apiUrl}/api/v1/price-releases/${releaseId}?${query}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token}`, 'X-Idempotency-Key': crypto.randomUUID() },
     });

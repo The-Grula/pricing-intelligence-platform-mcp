@@ -8,6 +8,8 @@ The Grula command line can approve and publish a Price Release, and change live 
 
 An agent picks tools by itself, and it reads text that others wrote: code, web pages, names in Grula. A Manager may approve their own Price Release, so with a Manager's token one agent could prepare, approve and publish a wrong price without anyone looking at it. A missing tool is the only limit in this server that an agent can't talk itself around.
 
+The same goes for Price Tests, which hold up a Price Release that changes an agreed price. The server can run them, but it can't accept a difference, and it can't create, change or delete a Price Test. An agent that could change the Expected Price could get its own price through.
+
 The tools are also few and written by hand, in the words of the glossary. Every tool takes up room in the agent's context, and similar ones get mixed up.
 
 ## Considered Options
@@ -18,6 +20,6 @@ The tools are also few and written by hand, in the words of the glossary. Every 
 
 ## Consequences
 
-- A person always has to open Grula to approve and publish.
+- A person always has to open Grula to approve and publish, and to accept a difference from a Price Test.
 - This only limits the server. An agent that can also run commands can use the same token with the command line or `curl`. The real limit is the Role: a token of an Editor can't approve or publish.
 - `test/setup.test.ts` lists every tool, so adding one is a deliberate step.

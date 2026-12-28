@@ -9,7 +9,7 @@ const maxResults = 20;
 const guides = {
   'first-price-lookup': 'token, IDs, request, response, and why a lookup finds no price or an unexpected one',
   caching: 'how long a price holds, Pricing Version, and webhooks with their signature check',
-  'price-releases': 'preparing, reviewing, publishing and undoing price changes through the API',
+  'price-releases': 'preparing, testing, reviewing, publishing and undoing price changes through the API',
   'errors-and-retries': 'status codes, problem details, idempotency keys, rate limits and paging',
   'dotnet-sdk': 'setting up the NuGet package, and what it does not cover',
 } as const;

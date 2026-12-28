@@ -895,6 +895,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/price-tests/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Says whether price tests are switched on for the Environment's Organization. */
+        get: operations["GetPriceTestAvailability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/personal-access-tokens": {
         parameters: {
             query?: never;
@@ -1594,10 +1611,140 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/price-tests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Runs all price tests against the live prices of this moment and returns them with the result. */
+        get: operations["GetPriceTests"];
+        put?: never;
+        /** Creates a price test: a lookup and the net unit price it must return from a day on. */
+        post: operations["CreatePriceTest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/price-tests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets a price test with all its expected prices. */
+        get: operations["GetPriceTest"];
+        /** Changes the reason and the expected prices of a price test. What it looks up can't change. */
+        put: operations["UpdatePriceTest"];
+        post?: never;
+        /** Deletes a price test. What published price releases say about it stays. */
+        delete: operations["DeletePriceTest"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/price-tests/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exports all price tests as a CSV file with one row per expected price. */
+        get: operations["ExportPriceTests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/price-tests/import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Shows how many price tests a CSV file would add or change, and every problem in it. Nothing is stored. */
+        post: operations["PreviewPriceTestFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/price-tests/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Imports price tests from a CSV file: all of them or none. Tests missing from the file stay as they are. */
+        post: operations["ImportPriceTests"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/price-releases/{releaseId}/price-tests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Runs all price tests against an open price release, or returns the result a published one was published with. */
+        get: operations["GetPriceReleaseTests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/price-releases/{releaseId}/price-tests/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accepts prices that differ from what price tests expect. Publishing makes them the expected prices. */
+        post: operations["AcceptPriceDifferences"];
+        /** Takes back the acceptance of one difference. */
+        delete: operations["WithdrawAcceptance"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AcceptPriceDifferencesRequest: {
+            /** Format: uuid */
+            environmentId: string;
+            version: string;
+            reason: string;
+            differences: components["schemas"]["DifferenceToAccept"][];
+        };
         AlertInstanceReadModel: {
             /** Format: uuid */
             id?: string;
@@ -1795,6 +1942,19 @@ export interface components {
             /** Format: uuid */
             copiedFromId?: null | string;
         };
+        CreatePriceTestRequest: {
+            /** Format: uuid */
+            environmentId: string;
+            priceDrivers: components["schemas"]["PriceDriver"][];
+            currencyThreeLetterCode: string;
+            reason: string;
+            expectedPrices: components["schemas"]["ExpectedPriceTerms"][];
+            /**
+             * Format: double
+             * @default 1
+             */
+            quantity: number | string;
+        };
         CreatePricingPolicyDriverItemDto: {
             /** Format: uuid */
             pricingPolicyDriverId: string;
@@ -1901,6 +2061,18 @@ export interface components {
         };
         DeleteDriverItemRequest: {
             version: string;
+        };
+        DifferenceToAccept: {
+            /** Format: uuid */
+            priceTestId: string;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: null | string;
+            /** Format: double */
+            expectedNetPrice: number | string;
+            /** Format: double */
+            proposedNetPrice: number | string;
         };
         DiscountActionReadModel: {
             /** Format: uuid */
@@ -2022,6 +2194,21 @@ export interface components {
             createdDate?: string;
             createdBy?: string;
             version?: string;
+        };
+        ExpectedPrice: {
+            /** Format: date */
+            validFrom: string;
+            /** Format: double */
+            netPrice: number | string;
+            /** Format: uuid */
+            priceReleaseId?: null | string;
+            comment?: null | string;
+        };
+        ExpectedPriceTerms: {
+            /** Format: date */
+            validFrom: string;
+            /** Format: double */
+            netPrice: number | string;
         };
         GetPriceByPriceDriversQuery: {
             /** Format: uuid */
@@ -2576,7 +2763,7 @@ export interface components {
         /** @enum {unknown} */
         OrganizationStatus: "Provisioning" | "Ready" | "Frozen" | "Deleted";
         /** @enum {unknown} */
-        Permission: "ChangePricing" | "EditPriceReleases" | "ApprovePriceReleases" | "PublishPriceReleases" | "ChangeAlerts" | "ManageWebhookEndpoints" | "ManageMemberships";
+        Permission: "ChangePricing" | "EditPriceReleases" | "ApprovePriceReleases" | "PublishPriceReleases" | "ChangePriceTests" | "ChangeAlerts" | "ManageWebhookEndpoints" | "ManageMemberships";
         PersonalAccessTokenReadModel: {
             /** Format: uuid */
             id?: string;
@@ -2945,7 +3132,7 @@ export interface components {
         /** @enum {unknown} */
         PriceReleaseStatus: "Draft" | "InReview" | "Approved" | "Published" | "Undone";
         /** @enum {unknown} */
-        PriceReleaseStep: "Create" | "Edit" | "Submit" | "Withdraw" | "Return" | "Approve" | "Publish" | "Undo";
+        PriceReleaseStep: "Create" | "Edit" | "Submit" | "Withdraw" | "Return" | "Approve" | "Publish" | "Undo" | "AcceptDifferences" | "WithdrawAcceptance";
         PriceReleaseSummaryReadModel: {
             /** Format: uuid */
             id?: string;
@@ -2961,6 +3148,20 @@ export interface components {
             /** Format: date-time */
             lastModifiedDate?: string;
         };
+        PriceReleaseTestsReadModel: {
+            wasTested: boolean;
+            /** Format: int32 */
+            testCount: number | string;
+            /** Format: int32 */
+            passedCount: number | string;
+            /** Format: int32 */
+            openCount: number | string;
+            /** Format: int32 */
+            acceptedCount: number | string;
+            /** Format: int32 */
+            alreadyFailingCount: number | string;
+            differences: components["schemas"]["PriceTestDifferenceReadModel"][];
+        };
         PriceReleaseUndoPreviewReadModel: {
             /** Format: int64 */
             pricingVersion: number | string;
@@ -2968,6 +3169,16 @@ export interface components {
             restoredCount: number | string;
             hasTakenEffect: boolean;
             leftAlone: components["schemas"]["PriceReleaseLeftItemReadModel"][];
+            /**
+             * Format: int32
+             * @default 0
+             */
+            restoredTestCount: number | string;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            leftTestCount: number | string;
         };
         PriceReleaseVersionRequest: {
             /** Format: uuid */
@@ -2999,6 +3210,108 @@ export interface components {
             /** Format: double */
             unitCost?: null | number | string;
         };
+        PriceTest: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            environmentId: string;
+            priceDrivers: components["schemas"]["PriceDriver"][];
+            currencyThreeLetterCode: string;
+            /** Format: double */
+            quantity: number | string;
+            reason: string;
+            expectedPrices: components["schemas"]["ExpectedPrice"][];
+            version?: null | string;
+        };
+        PriceTestAvailability: {
+            enabled: boolean;
+        };
+        PriceTestDifferenceReadModel: {
+            /** Format: uuid */
+            priceTestId: string;
+            priceDrivers: components["schemas"]["PriceDriver"][];
+            currencyThreeLetterCode: string;
+            /** Format: double */
+            quantity: number | string;
+            reason: string;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: null | string;
+            /** Format: double */
+            expectedNetPrice: number | string;
+            /** Format: double */
+            currentNetPrice: null | number | string;
+            /** Format: double */
+            proposedNetPrice: null | number | string;
+            status: components["schemas"]["PriceTestDifferenceStatus"];
+            acceptedReason: null | string;
+            acceptedBy: null | string;
+        };
+        /** @enum {unknown} */
+        PriceTestDifferenceStatus: "Open" | "Accepted" | "AlreadyFailing";
+        PriceTestFilePreviewReadModel: {
+            /** Format: int32 */
+            newTestCount: number | string;
+            /** Format: int32 */
+            changedTestCount: number | string;
+            /** Format: int32 */
+            unchangedTestCount: number | string;
+            problems: components["schemas"]["PriceTestFileProblemReadModel"][];
+            /** Format: int32 */
+            problemCount: number | string;
+        };
+        /** @enum {unknown} */
+        PriceTestFileProblem: "NoRows" | "TooManyRows" | "NotUtf8" | "UnclosedQuote" | "EmptyOrRepeatedColumn" | "MissingColumn" | "UnknownColumn" | "NoDriverColumn" | "WrongValueCount" | "NoDriverValue" | "UnknownDriverValue" | "InvalidCurrency" | "InvalidQuantity" | "InvalidPrice" | "InvalidDate" | "MissingReason" | "ReasonTooLong" | "OtherReason" | "RepeatedRow" | "TooManyTests" | "TooManyExpectedPrices";
+        PriceTestFileProblemReadModel: {
+            problem: components["schemas"]["PriceTestFileProblem"];
+            /** Format: int32 */
+            rowNumber?: null | number | string;
+            column?: null | string;
+            value?: null | string;
+            /** Format: int32 */
+            otherRowNumber?: null | number | string;
+        };
+        PriceTestFileRequest: {
+            /** Format: uuid */
+            environmentId: string;
+            csv: string;
+        };
+        PriceTestImportReadModel: {
+            /** Format: int32 */
+            newTestCount: number | string;
+            /** Format: int32 */
+            changedTestCount: number | string;
+        };
+        PriceTestReadModel: {
+            /** Format: uuid */
+            id: string;
+            priceDrivers: components["schemas"]["PriceDriver"][];
+            currencyThreeLetterCode: string;
+            /** Format: double */
+            quantity: number | string;
+            reason: string;
+            expectedPrices: components["schemas"]["ExpectedPrice"][];
+            status: components["schemas"]["PriceTestStatus"];
+            /** Format: double */
+            expectedNetPrice: null | number | string;
+            /** Format: double */
+            currentNetPrice: null | number | string;
+            version: string;
+        };
+        PriceTestsReadModel: {
+            /** Format: date */
+            pricingDate: string;
+            /** Format: int32 */
+            passedCount: number | string;
+            /** Format: int32 */
+            failedCount: number | string;
+            /** Format: int32 */
+            notStartedCount: number | string;
+            items: components["schemas"]["PriceTestReadModel"][];
+        };
+        /** @enum {unknown} */
+        PriceTestStatus: "Passed" | "Failed" | "NotStarted";
         PricingPolicyDriver: {
             /** Format: uuid */
             id: string;
@@ -3340,6 +3653,13 @@ export interface components {
             order: number | string;
             adjustmentPolicyDriverItems: components["schemas"]["CreatePriceAdjustmentPolicyDriverItemDto"][];
             adjustmentPolicyPrices: components["schemas"]["CreatePriceAdjustmentPolicyPriceDto"][];
+            version: string;
+        };
+        UpdatePriceTestRequest: {
+            /** Format: uuid */
+            environmentId: string;
+            reason: string;
+            expectedPrices: components["schemas"]["ExpectedPriceTerms"][];
             version: string;
         };
         UpdatePricingPolicyDriverRequest: {
@@ -6207,6 +6527,28 @@ export interface operations {
             };
         };
     };
+    GetPriceTestAvailability: {
+        parameters: {
+            query: {
+                environmentId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceTestAvailability"];
+                };
+            };
+        };
+    };
     GetPersonalAccessTokens: {
         parameters: {
             query?: never;
@@ -8324,6 +8666,466 @@ export interface operations {
                 "application/json": components["schemas"]["UndoPriceReleaseRequest"];
             };
         };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetPriceTests: {
+        parameters: {
+            query: {
+                environmentId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceTestsReadModel"];
+                };
+            };
+        };
+    };
+    CreatePriceTest: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePriceTestRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetPriceTest: {
+        parameters: {
+            query: {
+                environmentId: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceTest"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UpdatePriceTest: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePriceTestRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DeletePriceTest: {
+        parameters: {
+            query: {
+                environmentId: string;
+            };
+            header: {
+                "X-Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExportPriceTests: {
+        parameters: {
+            query: {
+                environmentId: string;
+                useDecimalComma?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PreviewPriceTestFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PriceTestFileRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceTestFilePreviewReadModel"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ImportPriceTests: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PriceTestFileRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceTestImportReadModel"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetPriceReleaseTests: {
+        parameters: {
+            query: {
+                environmentId: string;
+            };
+            header?: never;
+            path: {
+                releaseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceReleaseTestsReadModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AcceptPriceDifferences: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Idempotency-Key": string;
+            };
+            path: {
+                releaseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptPriceDifferencesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WithdrawAcceptance: {
+        parameters: {
+            query: {
+                environmentId: string;
+                version: string;
+                priceTestId: string;
+                from: string;
+            };
+            header: {
+                "X-Idempotency-Key": string;
+            };
+            path: {
+                releaseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {

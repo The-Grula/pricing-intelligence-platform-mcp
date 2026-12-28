@@ -1,20 +1,12 @@
 import * as z from 'zod';
 import { getApiUrl, getDefaultEnvironmentId, isReadOnly } from '../config.ts';
+import { featureNames, isEnabled } from '../features.ts';
 import type { Schemas, Session } from '../session.ts';
 import { defineTool } from '../tool.ts';
 
-const features = {
-  priceReleases: '/api/v1/price-releases/availability',
-  priceFiles: '/api/v1/price-files/availability',
-  customerDeals: '/api/v1/customer-deals/availability',
-};
-
 async function readFeatures(session: Session, organizationId: string, environmentId: string): Promise<Record<string, boolean>> {
   const entries = await Promise.all(
-    Object.entries(features).map(async ([name, path]) => {
-      const { enabled } = await session.client.getJson<{ enabled: boolean }>(path, [['environmentId', environmentId]], organizationId);
-      return [name, enabled] as const;
-    }),
+    featureNames.map(async (feature) => [feature, await isEnabled(session, feature, organizationId, environmentId)] as const),
   );
   return Object.fromEntries(entries);
 }

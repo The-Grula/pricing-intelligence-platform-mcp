@@ -1,6 +1,6 @@
 # Grula MCP server
 
-Connects AI agents such as Claude Code, Cursor and GitHub Copilot to the [Grula Pricing Intelligence Platform](https://api.grula.net). It is for developers who integrate Grula into their own systems. With it, your agent can:
+Connects AI agents such as Claude Code, Cursor and GitHub Copilot to the [Grula Pricing Intelligence Platform](https://grula.net/en). It is for developers who integrate Grula into their own systems. With it, your agent can:
 
 - **write the integration**: find API operations, read their exact contracts, and read guides on lookups, caching, webhooks and errors
 - **check it against real data**: look up prices and see how they came about, find driver values, and see which lookups found no price

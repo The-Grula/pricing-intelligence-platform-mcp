@@ -12,6 +12,8 @@ The same goes for Price Tests, which hold up a Price Release that changes an agr
 
 It is the same with Discrepancy Cases. The server shows them, but it can't decide one, change its owner or send Sales Lines. Whether a customer was charged wrongly is a question about money between two companies, and a person has to answer for it.
 
+Rebates are money owed to a customer. The server shows Rebate Agreements and their Rebate Settlements, but it can't create or change an agreement, approve or withdraw a settlement, or record a credit note.
+
 The tools are also few and written by hand, in the words of the glossary. Every tool takes up room in the agent's context, and similar ones get mixed up.
 
 ## Considered Options
@@ -22,6 +24,6 @@ The tools are also few and written by hand, in the words of the glossary. Every 
 
 ## Consequences
 
-- A person always has to open Grula to approve and publish, to accept a difference from a Price Test, and to decide a Discrepancy Case.
-- This only limits the server. An agent that can also run commands can use the same token with the command line or `curl`. The real limit is the Role: a token of an Editor can't approve or publish.
+- A person always has to open Grula to approve and publish, to accept a difference from a Price Test, to decide a Discrepancy Case, and to change a Rebate Agreement or approve its settlement.
+- This only limits the server. An agent that can also run commands can use the same token with the command line or `curl`. The real limit is the Role: a token of an Editor can't approve or publish, nor approve a Rebate Settlement.
 - `test/setup.test.ts` lists every tool, so adding one is a deliberate step.

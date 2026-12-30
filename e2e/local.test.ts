@@ -10,7 +10,7 @@ import { callTool } from '../test/fake-api.ts';
 
 interface Environment {
   id: string;
-  features: { priceReleases: boolean; priceTests: boolean; salesChecks: boolean };
+  features: { priceReleases: boolean; priceTests: boolean; salesChecks: boolean; rebates: boolean };
 }
 
 interface PriceList {
@@ -86,6 +86,20 @@ test('Discrepancy Cases', async (context) => {
   if (cases[0]) {
     const { lines } = await succeed<{ lines: unknown[] }>('get_discrepancy_case', { caseId: cases[0].id });
     assert.ok(lines.length > 0);
+  }
+});
+
+test('Rebate Agreements', async (context) => {
+  if (!environment.features.rebates) {
+    context.skip('Rebates are not available on this API');
+    return;
+  }
+
+  const { rebateAgreements } = await succeed<{ rebateAgreements: { id: string }[] }>('list_rebate_agreements');
+
+  if (rebateAgreements[0]) {
+    const { terms } = await succeed<{ terms: { customerNumbers: string[] } }>('get_rebate_agreement', { rebateAgreementId: rebateAgreements[0].id });
+    assert.ok(terms.customerNumbers.length > 0);
   }
 });
 

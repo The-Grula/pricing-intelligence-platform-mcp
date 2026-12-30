@@ -929,6 +929,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rebates/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Says whether rebates are switched on for the Environment's Organization. */
+        get: operations["GetRebateAvailability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/personal-access-tokens": {
         parameters: {
             query?: never;
@@ -1993,6 +2010,128 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rebates/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Adds up per currency what all agreements have earned and what isn't paid out yet, for example for a provision at the end of the month. */
+        get: operations["GetRebateOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rebates/agreements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists rebate agreements by customer, each with its current period and what it has earned so far. */
+        get: operations["GetRebateAgreements"];
+        put?: never;
+        /** Creates a rebate agreement and returns its ID. Purchases since its start count at once. */
+        post: operations["CreateRebateAgreement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rebates/agreements/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets a rebate agreement with its periods, settlements and everything that was done. */
+        get: operations["GetRebateAgreement"];
+        /** Replaces the terms of an agreement for every period that isn't settled yet. Settled periods stay as they are. */
+        put: operations["ChangeRebateAgreement"];
+        post?: never;
+        /** Deletes an agreement that has never had a settlement. Any other one gets an end date instead. */
+        delete: operations["DeleteRebateAgreement"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rebates/agreements/{id}/periods/{periodFrom}/purchases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exports the purchases that count in one period as a CSV file. For a settled period, those it was settled with. */
+        get: operations["ExportRebatePurchases"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rebates/agreements/{id}/settlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approves what a period that is over has earned, and returns the ID of the settlement. Grula pays nothing out. */
+        post: operations["ApproveRebateSettlement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rebates/agreements/{id}/settlements/{settlementId}/credit-note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Records the number of the credit note that paid a settlement out. */
+        post: operations["RecordRebateCreditNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rebates/agreements/{id}/settlements/{settlementId}/withdrawal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes a settlement back, so that its period can be settled again. The withdrawn one stays in the history. */
+        post: operations["WithdrawRebateSettlement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2080,6 +2219,29 @@ export interface components {
             loweredToMaximum: boolean;
             approvalReference?: null | string;
         };
+        ApproveRebateSettlementRequest: {
+            /** Format: uuid */
+            environmentId: string;
+            /** @description The version of the agreement you have seen. */
+            version: string;
+            /**
+             * Format: date
+             * @description The first day of the period.
+             */
+            periodFrom: string;
+            /**
+             * Format: double
+             * @description The amount Grula showed you. If it has changed since, nothing is approved.
+             */
+            calculatedAmount: number | string;
+            /**
+             * Format: double
+             * @description What the customer gets, if it is another amount. It needs a reason.
+             */
+            amount?: null | number | string;
+            /** @description Why the amount is another one. The customer doesn't see it. */
+            reason?: null | string;
+        };
         CalculationStep: {
             /** Format: uuid */
             priceAdjustmentId: string;
@@ -2146,6 +2308,28 @@ export interface components {
         };
         ChangeMembershipRoleRequest: {
             role: components["schemas"]["Role"];
+        };
+        /** @description Replaces all terms, so send those that stay the same too. */
+        ChangeRebateAgreementRequest: {
+            /** Format: uuid */
+            environmentId: string;
+            /** @description The version of the agreement you have seen. */
+            version: string;
+            name: string;
+            customerName: string;
+            customerNumbers: string[];
+            currencyThreeLetterCode: string;
+            /** Format: date */
+            startDate: string;
+            kind: components["schemas"]["RebateKind"];
+            tiers: components["schemas"]["RebateTier"][];
+            periodLength: components["schemas"]["RebatePeriodLength"];
+            calculation: components["schemas"]["TierCalculation"];
+            leaveOutSpecialPrices: boolean;
+            /** Format: date */
+            endDate?: null | string;
+            conditions?: null | components["schemas"]["DriverCondition"][];
+            note?: null | string;
         };
         ChangeSalesCheckSettingsRequest: {
             /** Format: uuid */
@@ -2366,6 +2550,41 @@ export interface components {
             /** Format: double */
             quantity?: null | number | string;
         };
+        CreateRebateAgreementRequest: {
+            /** Format: uuid */
+            environmentId: string;
+            name: string;
+            /** @description How the customer is called on the statement. */
+            customerName: string;
+            /** @description The customer's numbers in the ERP. Their purchases are added up. */
+            customerNumbers: string[];
+            currencyThreeLetterCode: string;
+            /**
+             * Format: date
+             * @description The first day of a month. Periods are counted from it.
+             */
+            startDate: string;
+            kind: components["schemas"]["RebateKind"];
+            /** @description Each starts at a turnover, or at a number of units for an amount per unit. */
+            tiers: components["schemas"]["RebateTier"][];
+            periodLength: components["schemas"]["RebatePeriodLength"];
+            /** @description Whether the highest tier applies to everything (Whole) or each tier only to its own part (StepByStep). */
+            calculation?: components["schemas"]["TierCalculation"];
+            /**
+             * Format: date
+             * @description The last day of a period. Leave it out for an agreement without an end.
+             */
+            endDate?: null | string;
+            /** @description Drivers a purchase has to match, all of them. Leave them out to count every product. */
+            conditions?: null | components["schemas"]["DriverCondition"][];
+            /**
+             * @description Leaves out what a customer deal or an approved exception set the price of.
+             * @default false
+             */
+            leaveOutSpecialPrices: boolean;
+            /** @description Only for people in your organization. */
+            note?: null | string;
+        };
         CreateWebhookEndpointRequest: {
             /** Format: uuid */
             environmentId: string;
@@ -2540,6 +2759,10 @@ export interface components {
         };
         /** @enum {unknown} */
         DiscrepancyCause: "Unknown" | "OutdatedPrice" | "DiscountOrFeeMissing" | "QuantityBreakNotApplied" | "ChangedByHand";
+        DriverCondition: {
+            driver: string;
+            values: string[];
+        };
         DriverItemReadModel: {
             /** Format: uuid */
             id?: string;
@@ -3190,6 +3413,17 @@ export interface components {
             driverName: string;
             value: string;
         };
+        NotCountedPurchases: {
+            reason: components["schemas"]["NotCountedReason"];
+            driver: null | string;
+            currencyThreeLetterCode: string;
+            /** Format: double */
+            amount: number | string;
+            /** Format: int32 */
+            lineCount: number | string;
+        };
+        /** @enum {unknown} */
+        NotCountedReason: "OtherCurrency" | "UnknownDriverValue";
         /** @enum {unknown} */
         NotificationChannelType: "Email" | "Slack" | "Teams";
         /** @enum {unknown} */
@@ -3220,8 +3454,27 @@ export interface components {
             document: string;
             line: string;
         };
+        OverlappingAgreementReadModel: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            customerName: string;
+        };
         PagedOfDiscrepancyCaseSummaryReadModel: {
             items: components["schemas"]["DiscrepancyCaseSummaryReadModel"][];
+            /** Format: int32 */
+            total: number | string;
+            /** Format: int32 */
+            pageIndex: number | string;
+            /** Format: int32 */
+            itemsPerPage: number | string;
+            /** Format: int32 */
+            noOfPages?: number | string;
+            hasNextPage?: boolean;
+            hasPreviousPage?: boolean;
+        };
+        PagedOfRebateAgreementSummaryReadModel: {
+            items: components["schemas"]["RebateAgreementSummaryReadModel"][];
             /** Format: int32 */
             total: number | string;
             /** Format: int32 */
@@ -3247,7 +3500,7 @@ export interface components {
             hasPreviousPage?: boolean;
         };
         /** @enum {unknown} */
-        Permission: "ChangePricing" | "EditPriceReleases" | "ApprovePriceReleases" | "PublishPriceReleases" | "ChangePriceTests" | "SendSalesLines" | "DecideDiscrepancyCases" | "ChangeAlerts" | "ManageWebhookEndpoints" | "ManageMemberships";
+        Permission: "ChangePricing" | "EditPriceReleases" | "ApprovePriceReleases" | "PublishPriceReleases" | "ChangePriceTests" | "SendSalesLines" | "DecideDiscrepancyCases" | "ChangeRebateAgreements" | "SettleRebates" | "RecordRebateCreditNotes" | "ChangeAlerts" | "ManageWebhookEndpoints" | "ManageMemberships";
         PersonalAccessTokenReadModel: {
             /** Format: uuid */
             id?: string;
@@ -3935,6 +4188,158 @@ export interface components {
             /** Format: double */
             netPrice: number | string;
         };
+        RebateAgreementReadModel: {
+            /** Format: uuid */
+            id: string;
+            terms: components["schemas"]["RebateTerms"];
+            state: components["schemas"]["RebateAgreementState"];
+            periods: components["schemas"]["RebatePeriodReadModel"][];
+            withdrawnSettlements: components["schemas"]["RebateSettlementReadModel"][];
+            overlapping: components["schemas"]["OverlappingAgreementReadModel"][];
+            /** Format: date */
+            firstInvoiceDate: null | string;
+            entries: components["schemas"]["RebateEntryReadModel"][];
+            version: string;
+        };
+        /** @enum {unknown} */
+        RebateAgreementState: "Upcoming" | "Running" | "Ended";
+        RebateAgreementSummaryReadModel: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            customerName: string;
+            customerNumbers: string[];
+            currencyThreeLetterCode: string;
+            kind: components["schemas"]["RebateKind"];
+            periodLength: components["schemas"]["RebatePeriodLength"];
+            state: components["schemas"]["RebateAgreementState"];
+            period: null | components["schemas"]["RebatePeriodReadModel"];
+            /** Format: int32 */
+            periodsToSettle: number | string;
+        };
+        RebateAvailability: {
+            enabled: boolean;
+        };
+        /** @enum {unknown} */
+        RebateEntryKind: "Created" | "Changed" | "Approved" | "Credited" | "Withdrawn";
+        RebateEntryReadModel: {
+            /** Format: date-time */
+            at: string;
+            by: string;
+            kind: components["schemas"]["RebateEntryKind"];
+            /** Format: date */
+            periodFrom: null | string;
+            terms: null | components["schemas"]["RebateTerms"];
+            /** Format: double */
+            amount: null | number | string;
+            note: null | string;
+        };
+        /** @enum {unknown} */
+        RebateKind: "Percentage" | "FixedAmount" | "AmountPerUnit";
+        RebateOverviewReadModel: {
+            /** Format: int32 */
+            agreementCount: number | string;
+            /** Format: int32 */
+            periodsToSettle: number | string;
+            totals: components["schemas"]["RebateTotalsReadModel"][];
+        };
+        /** @enum {unknown} */
+        RebatePeriodLength: "Month" | "Quarter" | "HalfYear" | "Year";
+        RebatePeriodReadModel: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            status: components["schemas"]["RebatePeriodStatus"];
+            result: null | components["schemas"]["RebateResult"];
+            settlement: null | components["schemas"]["RebateSettlementReadModel"];
+            resultNow: null | components["schemas"]["RebateResult"];
+        };
+        /** @enum {unknown} */
+        RebatePeriodStatus: "Running" | "ReadyToSettle" | "Approved" | "Credited";
+        RebateResult: {
+            /** Format: double */
+            turnover: number | string;
+            /** Format: double */
+            units: null | number | string;
+            /** Format: int32 */
+            lineCount: number | string;
+            /** Format: double */
+            amount: number | string;
+            reachedTier: null | components["schemas"]["RebateTier"];
+            nextTier: null | components["schemas"]["RebateTier"];
+            /** Format: double */
+            missingToNextTier: null | number | string;
+            /** Format: int32 */
+            unclearSpecialPrices: number | string;
+            notCounted: components["schemas"]["NotCountedPurchases"][];
+        };
+        RebateSettlementReadModel: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            periodFrom: string;
+            /** Format: date */
+            periodTo: string;
+            status: components["schemas"]["SettlementStatus"];
+            terms: components["schemas"]["RebateTerms"];
+            result: components["schemas"]["RebateResult"];
+            /** Format: double */
+            amount: number | string;
+            adjustmentReason: null | string;
+            approvedBy: string;
+            /** Format: date-time */
+            approvedAt: string;
+            isApprovedByAuthor: boolean;
+            creditNote: null | string;
+            creditedBy: null | string;
+            /** Format: date-time */
+            creditedAt: null | string;
+            withdrawnBy: null | string;
+            /** Format: date-time */
+            withdrawnAt: null | string;
+            withdrawalReason: null | string;
+        };
+        RebateTerms: {
+            name: string;
+            customerName: string;
+            customerNumbers: string[];
+            currencyThreeLetterCode: string;
+            periodLength: components["schemas"]["RebatePeriodLength"];
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: null | string;
+            kind: components["schemas"]["RebateKind"];
+            calculation: components["schemas"]["TierCalculation"];
+            tiers: components["schemas"]["RebateTier"][];
+            conditions: components["schemas"]["DriverCondition"][];
+            leaveOutSpecialPrices: boolean;
+            note: null | string;
+        };
+        RebateTier: {
+            /** Format: double */
+            from: number | string;
+            /** Format: double */
+            value: number | string;
+        };
+        RebateTotalsReadModel: {
+            currencyThreeLetterCode: string;
+            /** Format: double */
+            runningAmount: number | string;
+            /** Format: double */
+            readyAmount: number | string;
+            /** Format: double */
+            approvedAmount: number | string;
+        };
+        RecordRebateCreditNoteRequest: {
+            /** Format: uuid */
+            environmentId: string;
+            /** @description The version of the agreement you have seen. */
+            version: string;
+            /** @description The number of the credit note in the ERP. Grula leaves it out of the turnover. */
+            creditNote: string;
+        };
         RefreshPriceReleaseRequest: {
             /** Format: uuid */
             environmentId: string;
@@ -4063,6 +4468,8 @@ export interface components {
             lines: components["schemas"]["SalesLineInput"][];
             completeDocuments?: null | string[];
         };
+        /** @enum {unknown} */
+        SettlementStatus: "Approved" | "Credited" | "Withdrawn";
         SignedInUser: {
             email: string;
             name: string;
@@ -4110,6 +4517,8 @@ export interface components {
             driverItemId: string;
             name: string;
         };
+        /** @enum {unknown} */
+        TierCalculation: "Whole" | "StepByStep";
         /** @enum {unknown} */
         TopDriverCombinationPeriod: "AllTime" | "Last24Hours" | "Last7Days" | "Last30Days";
         UncheckedGroupReadModel: {
@@ -4315,6 +4724,13 @@ export interface components {
             driverValue: null | string;
             /** Format: double */
             percent: number | string;
+        };
+        WithdrawRebateSettlementRequest: {
+            /** Format: uuid */
+            environmentId: string;
+            /** @description The version of the agreement you have seen. */
+            version: string;
+            reason: string;
         };
     };
     responses: never;
@@ -7169,6 +7585,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SalesCheckAvailability"];
+                };
+            };
+        };
+    };
+    GetRebateAvailability: {
+        parameters: {
+            query: {
+                environmentId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RebateAvailability"];
                 };
             };
         };
@@ -10440,6 +10878,457 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
+            };
+        };
+    };
+    GetRebateOverview: {
+        parameters: {
+            query: {
+                environmentId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RebateOverviewReadModel"];
+                };
+            };
+        };
+    };
+    GetRebateAgreements: {
+        parameters: {
+            query: {
+                environmentId: string;
+                search?: string;
+                state?: components["schemas"]["RebateAgreementState"];
+                readyToSettle?: boolean;
+                pageIndex?: number | string;
+                itemsPerPage?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedOfRebateAgreementSummaryReadModel"];
+                };
+            };
+        };
+    };
+    CreateRebateAgreement: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRebateAgreementRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetRebateAgreement: {
+        parameters: {
+            query: {
+                environmentId: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RebateAgreementReadModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChangeRebateAgreement: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeRebateAgreementRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DeleteRebateAgreement: {
+        parameters: {
+            query: {
+                environmentId: string;
+                version: string;
+            };
+            header: {
+                "X-Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExportRebatePurchases: {
+        parameters: {
+            query: {
+                environmentId: string;
+                useDecimalComma?: boolean;
+            };
+            header?: never;
+            path: {
+                id: string;
+                periodFrom: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ApproveRebateSettlement: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApproveRebateSettlementRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    RecordRebateCreditNote: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+                settlementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordRebateCreditNoteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WithdrawRebateSettlement: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+                settlementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WithdrawRebateSettlementRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

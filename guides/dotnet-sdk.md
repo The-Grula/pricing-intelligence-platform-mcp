@@ -1,6 +1,6 @@
 # .NET SDK
 
-The NuGet package `Grula.PricingIntelligencePlatform.Sdk` is a client generated from the API document. This guide describes version 1.0.6.
+The NuGet package `Grula.PricingIntelligencePlatform.Sdk` is a client generated from the API document. This guide describes version 1.0.8.
 
 ## Set it up
 
@@ -40,7 +40,7 @@ if (price?.Amount is null)
 }
 ```
 
-`GetPricesByPriceDriversAsync` takes up to 100 `PriceRequests` and answers in the same order. Entries, and `Amount` in them, can be null. Each price also has the `PricingVersion`, and the `CustomerDeal` if one applied.
+`GetPricesByPriceDriversAsync` takes up to 100 `PriceRequests` and answers in the same order. It can't send the header `X-Price-Copy`; for that, set it on a separate `HttpClient`. Entries, and `Amount` in them, can be null. Each price also has the `PricingVersion`, and the `CustomerDeal` if one applied.
 
 Failed requests throw `ApiException`, with `StatusCode`. `ApiException.Response` holds the body, unless the API document describes the error, as for some 400 answers. Then the exception is an `ApiException<T>`, with the parsed body in `Result`.
 
@@ -52,5 +52,6 @@ The client has one method for each operation of the API, named after its operati
 
 ## Older versions
 
+- 1.0.7 and 1.0.6 fail in `GetMyMembershipAsync` for Editors, Managers and Administrators, because they don't know the permissions for sales checks. They have no methods for sales checks either.
 - 1.0.5 fails in `GetMyMembershipAsync` for Managers and Administrators, and has no Price Tests.
 - 1.0.3 ignores `BaseAddress`, and has no quantity, Pricing Version, Customer Deals, Price Releases or webhook check. After an upgrade, the results of the list methods have new type names, such as `IPagedOfDriverReadModel` instead of `DriverReadModelIPaged`.

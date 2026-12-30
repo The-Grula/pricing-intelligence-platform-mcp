@@ -470,7 +470,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Gets multiple prices by price drivers in a single request. Maximum 100 price requests allowed. */
+        /** Gets multiple prices by price drivers in a single request. Maximum 100 price requests allowed. Send X-Price-Copy: true when prices are copied into another system, to keep them out of analytics. */
         post: operations["GetPricesByPriceDrivers"];
         delete?: never;
         options?: never;
@@ -904,6 +904,23 @@ export interface paths {
         };
         /** Says whether price tests are switched on for the Environment's Organization. */
         get: operations["GetPriceTestAvailability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales-checks/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Says whether sales checks are switched on for the Environment's Organization. */
+        get: operations["GetSalesCheckAvailability"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1734,6 +1751,248 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sales-checks/sales-lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Takes over lines of confirmed orders or posted invoices. They are checked within minutes.
+         * @description Sending the same line again changes nothing, and a line that has changed replaces the old one, so an interrupted delivery can simply be repeated. A system without new lines sends an empty list, which shows that it still works.
+         */
+        post: operations["SendSalesLines"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales-checks/sales-lines/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes over the sales lines of a CSV file: all of them or none. */
+        post: operations["UploadSalesLines"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales-checks/unchecked-lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the sales lines of the last 30 days that couldn't be checked, each with the reason. */
+        get: operations["GetUncheckedSalesLines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales-checks/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Adds up the discrepancy cases per currency, and says how much of the sales of the last 30 days was checked. */
+        get: operations["GetSalesCheckOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales-checks/cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists discrepancy cases, the largest open amount first. */
+        get: operations["GetDiscrepancyCases"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales-checks/cases/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets a discrepancy case with its lines, the price at each sales step, and everything that was done. */
+        get: operations["GetDiscrepancyCase"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales-checks/owners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the people who can own and decide discrepancy cases. */
+        get: operations["GetPossibleCaseOwners"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales-checks/cases/{id}/owner": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gives a case to someone who can decide it, or to nobody. */
+        post: operations["ChangeDiscrepancyCaseOwner"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales-checks/cases/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decides an undecided case: the price was wrong, it was agreed, or the rule in Grula is wrong. */
+        post: operations["DecideDiscrepancyCase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales-checks/cases/{id}/not-pursued": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Leaves a wrong price as it was charged. */
+        post: operations["DoNotPursueDiscrepancyCase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales-checks/cases/{id}/corrected": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Says that a wrong price was corrected in a way Grula can't see, such as a credit note without a reference to the invoice. */
+        post: operations["MarkDiscrepancyCaseAsCorrected"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales-checks/cases/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes the decision about a case back. */
+        post: operations["ReopenDiscrepancyCase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales-checks/cases/{id}/check-again": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Works the approved prices of a case out again, after a rule was corrected. */
+        post: operations["CheckDiscrepancyCaseAgain"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales-checks/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets the smallest amount per currency from which the daily summary announces a case. */
+        get: operations["GetSalesCheckSettings"];
+        /** Sets the smallest amount per currency from which the daily summary announces a case. */
+        put: operations["ChangeSalesCheckSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1799,7 +2058,7 @@ export interface components {
             version?: string;
         };
         /** @enum {unknown} */
-        AlertType: "NullPriceLookup" | "ErrorLookup" | "GuardrailHit" | "HighFailureRate" | "LatencySpike" | "VolumeAnomaly" | "PriceDeviation";
+        AlertType: "NullPriceLookup" | "ErrorLookup" | "GuardrailHit" | "HighFailureRate" | "LatencySpike" | "VolumeAnomaly" | "PriceDeviation" | "SalesCheckSummary";
         AppliedCustomerDealReadModel: {
             /** Format: uuid */
             id: string;
@@ -1807,8 +2066,96 @@ export interface components {
             fromQuantity: number | string;
             quantityBreaks: components["schemas"]["QuantityBreak"][];
         };
+        ApprovedPriceCalculation: {
+            /** Format: double */
+            listPrice: null | number | string;
+            steps: components["schemas"]["CalculationStep"][];
+            /** Format: uuid */
+            customerDealId?: null | string;
+            /** Format: double */
+            dealFromQuantity?: null | number | string;
+            /** @default false */
+            raisedToMinimum: boolean;
+            /** @default false */
+            loweredToMaximum: boolean;
+            approvalReference?: null | string;
+        };
+        CalculationStep: {
+            /** Format: uuid */
+            priceAdjustmentId: string;
+            action: string;
+            /** Format: double */
+            value: null | number | string;
+            /** Format: double */
+            change: null | number | string;
+            /** Format: double */
+            subtotal: null | number | string;
+        };
+        /** @enum {unknown} */
+        CaseDecision: "WrongPrice" | "AgreedPrice" | "WrongRule";
+        /** @enum {unknown} */
+        CaseEntryKind: "Opened" | "OwnerChanged" | "Decided" | "Corrected" | "NotPursued" | "Reopened" | "CheckRequested" | "RuleCorrected";
+        CaseEntryReadModel: {
+            /** Format: date-time */
+            at: string;
+            by: null | string;
+            kind: components["schemas"]["CaseEntryKind"];
+            subject: null | string;
+            note: null | string;
+        };
+        /** @enum {unknown} */
+        CaseLineState: "Differs" | "Corrected" | "RuleCorrected";
+        CaseOwnerReadModel: {
+            email: string;
+            name: string;
+        };
+        CaseReasonRequest: {
+            /** Format: uuid */
+            environmentId: string;
+            version: string;
+            reason: string;
+        };
+        /** @enum {unknown} */
+        CaseStatus: "Undecided" | "WrongPrice" | "Corrected" | "NotPursued" | "AgreedPrice" | "WrongRule";
+        CaseTotalsReadModel: {
+            currencyThreeLetterCode: string;
+            /** Format: int32 */
+            undecidedCount: number | string;
+            /** Format: double */
+            undecidedBelowAmount: number | string;
+            /** Format: double */
+            undecidedAboveAmount: number | string;
+            /** Format: int32 */
+            wrongPriceCount: number | string;
+            /** Format: double */
+            wrongPriceBelowAmount: number | string;
+            /** Format: double */
+            wrongPriceAboveAmount: number | string;
+            /** Format: int32 */
+            correctedCount: number | string;
+            /** Format: double */
+            correctedAmount: number | string;
+        };
+        ChangeCaseOwnerRequest: {
+            /** Format: uuid */
+            environmentId: string;
+            /** @description The version of the case you have seen. */
+            version: string;
+            /** @description Null to leave the case without an owner. */
+            ownerEmail: null | string;
+        };
         ChangeMembershipRoleRequest: {
             role: components["schemas"]["Role"];
+        };
+        ChangeSalesCheckSettingsRequest: {
+            /** Format: uuid */
+            environmentId: string;
+            minimumAmounts: components["schemas"]["MinimumAmount"][];
+        };
+        CheckCaseAgainRequest: {
+            /** Format: uuid */
+            environmentId: string;
+            version: string;
         };
         CreateAlertRuleRequest: {
             /** Format: uuid */
@@ -2025,6 +2372,10 @@ export interface components {
             url: string;
             description: null | string;
         };
+        CreditedInvoiceInput: {
+            document: string;
+            line: string;
+        };
         CustomerDealAvailability: {
             enabled: boolean;
         };
@@ -2058,6 +2409,16 @@ export interface components {
             /** Format: date-time */
             lastModifiedDate?: string;
             version?: string;
+        };
+        DecideCaseRequest: {
+            /** Format: uuid */
+            environmentId: string;
+            version: string;
+            decision: components["schemas"]["CaseDecision"];
+            cause?: null | components["schemas"]["DiscrepancyCause"];
+            /** @description Who or what approved the price. Required for an agreed price. */
+            approvalReference?: null | string;
+            note?: null | string;
         };
         DeleteDriverItemRequest: {
             version: string;
@@ -2114,6 +2475,71 @@ export interface components {
             driverItems: components["schemas"]["TermsDriverItemReadModel"][];
             actions: components["schemas"]["DiscountActionReadModel"][];
         };
+        DiscrepancyCaseLineReadModel: {
+            /** Format: uuid */
+            salesLineId: string;
+            step: components["schemas"]["SalesStep"];
+            document: string;
+            line: string;
+            /** Format: date */
+            documentDate: string;
+            /** Format: double */
+            quantity: number | string;
+            /** Format: double */
+            countedQuantity: number | string;
+            /** Format: double */
+            chargedPrice: number | string;
+            /** Format: double */
+            approvedPrice: number | string;
+            /** Format: double */
+            amount: number | string;
+            state: components["schemas"]["CaseLineState"];
+            suggestedCause: components["schemas"]["DiscrepancyCause"];
+            /** Format: int64 */
+            pricingVersion: number | string;
+            pastPricesChanged: boolean;
+            calculation: null | components["schemas"]["ApprovedPriceCalculation"];
+            drivers: components["schemas"]["DriverValue"][];
+            stepPrices: components["schemas"]["StepPrice"][];
+        };
+        DiscrepancyCaseReadModel: {
+            case: components["schemas"]["DiscrepancyCaseSummaryReadModel"];
+            approvalReference: null | string;
+            note: null | string;
+            /** Format: date-time */
+            decidedAt: null | string;
+            decidedBy: null | string;
+            isCheckRequested: boolean;
+            lines: components["schemas"]["DiscrepancyCaseLineReadModel"][];
+            entries: components["schemas"]["CaseEntryReadModel"][];
+            earlierDecisions: components["schemas"]["EarlierDecisionReadModel"][];
+            version: string;
+        };
+        DiscrepancyCaseSummaryReadModel: {
+            /** Format: uuid */
+            id: string;
+            customer: string;
+            product: string;
+            currencyThreeLetterCode: string;
+            step: components["schemas"]["SalesStep"];
+            status: components["schemas"]["CaseStatus"];
+            cause: components["schemas"]["DiscrepancyCause"];
+            ownerEmail: null | string;
+            /** Format: int32 */
+            lineCount: number | string;
+            /** Format: double */
+            belowAmount: number | string;
+            /** Format: double */
+            aboveAmount: number | string;
+            /** Format: double */
+            correctedAmount: number | string;
+            /** Format: date-time */
+            openedAt: string;
+            /** Format: date-time */
+            lastChangedAt: string;
+        };
+        /** @enum {unknown} */
+        DiscrepancyCause: "Unknown" | "OutdatedPrice" | "DiscountOrFeeMissing" | "QuantityBreakNotApplied" | "ChangedByHand";
         DriverItemReadModel: {
             /** Format: uuid */
             id?: string;
@@ -2143,6 +2569,28 @@ export interface components {
             createdDate?: string;
             createdBy?: string;
             version?: string;
+        };
+        DriverValue: {
+            name: string;
+            value: string;
+        };
+        EarlierDecisionReadModel: {
+            /** Format: uuid */
+            caseId: string;
+            status: components["schemas"]["CaseStatus"];
+            /** Format: date-time */
+            decidedAt: string;
+            decidedBy: string;
+            approvalReference: null | string;
+            note: null | string;
+        };
+        EarlierPrice: {
+            /** Format: double */
+            netPrice: number | string;
+            /** Format: double */
+            quantity: number | string;
+            /** Format: date-time */
+            replacedAt: string;
         };
         EditPriceReleaseRequest: {
             /** Format: uuid */
@@ -2724,6 +3172,11 @@ export interface components {
             role?: components["schemas"]["Role"];
             activeTokenNames?: string[];
         };
+        MinimumAmount: {
+            currency: string;
+            /** Format: double */
+            amount: number | string;
+        };
         MoneyReadModel: {
             /** Format: double */
             amount?: number | string;
@@ -2762,8 +3215,39 @@ export interface components {
         };
         /** @enum {unknown} */
         OrganizationStatus: "Provisioning" | "Ready" | "Frozen" | "Deleted";
+        OriginInput: {
+            step: components["schemas"]["SalesStep"];
+            document: string;
+            line: string;
+        };
+        PagedOfDiscrepancyCaseSummaryReadModel: {
+            items: components["schemas"]["DiscrepancyCaseSummaryReadModel"][];
+            /** Format: int32 */
+            total: number | string;
+            /** Format: int32 */
+            pageIndex: number | string;
+            /** Format: int32 */
+            itemsPerPage: number | string;
+            /** Format: int32 */
+            noOfPages?: number | string;
+            hasNextPage?: boolean;
+            hasPreviousPage?: boolean;
+        };
+        PagedOfUncheckedSalesLineReadModel: {
+            items: components["schemas"]["UncheckedSalesLineReadModel"][];
+            /** Format: int32 */
+            total: number | string;
+            /** Format: int32 */
+            pageIndex: number | string;
+            /** Format: int32 */
+            itemsPerPage: number | string;
+            /** Format: int32 */
+            noOfPages?: number | string;
+            hasNextPage?: boolean;
+            hasPreviousPage?: boolean;
+        };
         /** @enum {unknown} */
-        Permission: "ChangePricing" | "EditPriceReleases" | "ApprovePriceReleases" | "PublishPriceReleases" | "ChangePriceTests" | "ChangeAlerts" | "ManageWebhookEndpoints" | "ManageMemberships";
+        Permission: "ChangePricing" | "EditPriceReleases" | "ApprovePriceReleases" | "PublishPriceReleases" | "ChangePriceTests" | "SendSalesLines" | "DecideDiscrepancyCases" | "ChangeAlerts" | "ManageWebhookEndpoints" | "ManageMemberships";
         PersonalAccessTokenReadModel: {
             /** Format: uuid */
             id?: string;
@@ -3508,6 +3992,52 @@ export interface components {
             /** Format: uuid */
             priceReleaseId?: null | string;
         };
+        SalesCheckAvailability: {
+            enabled: boolean;
+        };
+        SalesCheckOverviewReadModel: {
+            totals: components["schemas"]["CaseTotalsReadModel"][];
+            /** Format: date */
+            coverageFrom: string;
+            steps: components["schemas"]["StepOverviewReadModel"][];
+            unchecked: components["schemas"]["UncheckedGroupReadModel"][];
+        };
+        SalesCheckSettingsReadModel: {
+            minimumAmounts: components["schemas"]["MinimumAmount"][];
+        };
+        SalesLineInput: {
+            document: string;
+            line: string;
+            customer: string;
+            product: string;
+            /** Format: date */
+            documentDate: string;
+            /** Format: double */
+            quantity: number | string;
+            currencyThreeLetterCode: string;
+            /** Format: double */
+            netPrice: number | string;
+            drivers?: null | components["schemas"]["DriverValue"][];
+            /** Format: date */
+            orderDate?: null | string;
+            origin?: null | components["schemas"]["OriginInput"];
+            creditedInvoice?: null | components["schemas"]["CreditedInvoiceInput"];
+            /** Format: double */
+            agreedNetPrice?: null | number | string;
+            approvalReference?: null | string;
+            /** @default true */
+            isProduct: boolean;
+        };
+        SalesLinesReceivedReadModel: {
+            /** Format: int32 */
+            receivedCount: number | string;
+            /** Format: int32 */
+            changedCount: number | string;
+            /** Format: int32 */
+            tooOldCount: number | string;
+        };
+        /** @enum {unknown} */
+        SalesStep: "ShopOrder" | "ErpOrder" | "Invoice";
         SaveDiscountInReleaseRequest: {
             /** Format: uuid */
             environmentId: string;
@@ -3526,12 +4056,52 @@ export interface components {
             driverItems: components["schemas"]["PriceListDriverItem"][];
             prices: components["schemas"]["PriceTerms"][];
         };
+        SendSalesLinesCommand: {
+            /** Format: uuid */
+            environmentId: string;
+            step: components["schemas"]["SalesStep"];
+            lines: components["schemas"]["SalesLineInput"][];
+            completeDocuments?: null | string[];
+        };
         SignedInUser: {
             email: string;
             name: string;
         };
         SignInOptions: {
             entra: boolean;
+        };
+        StepCoverageReadModel: {
+            currencyThreeLetterCode: string;
+            /** Format: double */
+            salesValue: number | string;
+            /** Format: double */
+            checkedSalesValue: number | string;
+            /** Format: double */
+            checkedSharePercent: number | string;
+        };
+        StepOverviewReadModel: {
+            step: components["schemas"]["SalesStep"];
+            /** Format: date-time */
+            lastContactAt: null | string;
+            isSilent: boolean;
+            /** Format: int32 */
+            lineCount: number | string;
+            /** Format: int32 */
+            pendingCount: number | string;
+            coverage: components["schemas"]["StepCoverageReadModel"][];
+        };
+        StepPrice: {
+            step: components["schemas"]["SalesStep"];
+            document: string;
+            line: string;
+            /** Format: date */
+            documentDate: string;
+            /** Format: double */
+            quantity: number | string;
+            /** Format: double */
+            netPrice: number | string;
+            isAsAgreed: boolean;
+            earlierPrices: components["schemas"]["EarlierPrice"][];
         };
         TermsDriverItemReadModel: {
             /** Format: uuid */
@@ -3542,6 +4112,12 @@ export interface components {
         };
         /** @enum {unknown} */
         TopDriverCombinationPeriod: "AllTime" | "Last24Hours" | "Last7Days" | "Last30Days";
+        UncheckedGroupReadModel: {
+            reason: components["schemas"]["UncheckedSalesLineReason"];
+            missingDriver: null | string;
+            /** Format: int32 */
+            lineCount: number | string;
+        };
         UncheckedLineReadModel: {
             /** Format: int32 */
             rowNumber?: number | string;
@@ -3555,6 +4131,24 @@ export interface components {
         };
         /** @enum {unknown} */
         UncheckedReason: "NoPrice" | "NoQuantity" | "NoDriverValues";
+        UncheckedSalesLineReadModel: {
+            step: components["schemas"]["SalesStep"];
+            document: string;
+            line: string;
+            customer: string;
+            product: string;
+            /** Format: date */
+            documentDate: string;
+            /** Format: double */
+            quantity: number | string;
+            currencyThreeLetterCode: string;
+            /** Format: double */
+            netPrice: number | string;
+            reason: components["schemas"]["UncheckedSalesLineReason"];
+            missingDriver: null | string;
+        };
+        /** @enum {unknown} */
+        UncheckedSalesLineReason: "NotAProduct" | "NoQuantity" | "CreditWithoutInvoice" | "NoDriverValues" | "UnknownDriverValue" | "NoPrice" | "CheckFailed";
         UndoPriceReleaseRequest: {
             /** Format: uuid */
             environmentId: string;
@@ -3674,6 +4268,12 @@ export interface components {
             pricingPolicyDriverItems: components["schemas"]["CreatePricingPolicyDriverItemDto"][];
             pricingPolicyPrices: components["schemas"]["CreatePricingPolicyPriceDto"][];
             version: string;
+        };
+        UploadSalesLinesRequest: {
+            /** Format: uuid */
+            environmentId: string;
+            step: components["schemas"]["SalesStep"];
+            csv: string;
         };
         WebhookEndpointReadModel: {
             /** Format: uuid */
@@ -5539,7 +6139,9 @@ export interface operations {
     GetPricesByPriceDrivers: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Price-Copy"?: boolean;
+            };
             path?: never;
             cookie?: never;
         };
@@ -6545,6 +7147,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PriceTestAvailability"];
+                };
+            };
+        };
+    };
+    GetSalesCheckAvailability: {
+        parameters: {
+            query: {
+                environmentId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesCheckAvailability"];
                 };
             };
         };
@@ -9165,6 +9789,657 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    SendSalesLines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendSalesLinesCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesLinesReceivedReadModel"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    UploadSalesLines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UploadSalesLinesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesLinesReceivedReadModel"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetUncheckedSalesLines: {
+        parameters: {
+            query: {
+                environmentId: string;
+                reason?: components["schemas"]["UncheckedSalesLineReason"];
+                pageIndex?: number | string;
+                itemsPerPage?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedOfUncheckedSalesLineReadModel"];
+                };
+            };
+        };
+    };
+    GetSalesCheckOverview: {
+        parameters: {
+            query: {
+                environmentId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesCheckOverviewReadModel"];
+                };
+            };
+        };
+    };
+    GetDiscrepancyCases: {
+        parameters: {
+            query: {
+                environmentId: string;
+                status?: components["schemas"]["CaseStatus"];
+                step?: components["schemas"]["SalesStep"];
+                ownerEmail?: string;
+                hasOwner?: boolean;
+                search?: string;
+                pageIndex?: number | string;
+                itemsPerPage?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedOfDiscrepancyCaseSummaryReadModel"];
+                };
+            };
+        };
+    };
+    GetDiscrepancyCase: {
+        parameters: {
+            query: {
+                environmentId: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscrepancyCaseReadModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetPossibleCaseOwners: {
+        parameters: {
+            query: {
+                environmentId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseOwnerReadModel"][];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ChangeDiscrepancyCaseOwner: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ChangeCaseOwnerRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DecideDiscrepancyCase: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DecideCaseRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DoNotPursueDiscrepancyCase: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CaseReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MarkDiscrepancyCaseAsCorrected: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CaseReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReopenDiscrepancyCase: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CaseReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CheckDiscrepancyCaseAgain: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CheckCaseAgainRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetSalesCheckSettings: {
+        parameters: {
+            query: {
+                environmentId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesCheckSettingsReadModel"];
+                };
+            };
+        };
+    };
+    ChangeSalesCheckSettings: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeSalesCheckSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
             };
         };
     };

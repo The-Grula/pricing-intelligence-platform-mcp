@@ -5,6 +5,7 @@ export const features = {
   priceReleases: { name: 'Price Releases', path: '/api/v1/price-releases/availability' },
   priceTests: { name: 'Price Tests', path: '/api/v1/price-tests/availability' },
   priceFiles: { name: 'Price Files', path: '/api/v1/price-files/availability' },
+  salesChecks: { name: 'Sales checks', path: '/api/v1/sales-checks/availability' },
   customerDeals: { name: 'Customer Deals', path: '/api/v1/customer-deals/availability' },
 };
 

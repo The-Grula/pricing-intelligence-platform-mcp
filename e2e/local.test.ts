@@ -10,7 +10,7 @@ import { callTool } from '../test/fake-api.ts';
 
 interface Environment {
   id: string;
-  features: { priceReleases: boolean; priceTests: boolean };
+  features: { priceReleases: boolean; priceTests: boolean; salesChecks: boolean };
 }
 
 interface PriceList {
@@ -73,6 +73,20 @@ test('reads', async () => {
   await succeed('find_price_adjustments');
   await succeed('list_lookups_without_price', { from: '2026-12-01', to: '2026-12-24' });
   await succeed('look_up_prices', { lookups: [{ drivers: { [drivers[0].name]: 'mcp-e2e-unknown' }, currency: 'EUR' }], explain: true });
+});
+
+test('Discrepancy Cases', async (context) => {
+  if (!environment.features.salesChecks) {
+    context.skip('Sales checks are not available on this API');
+    return;
+  }
+
+  const { cases } = await succeed<{ cases: { id: string }[] }>('list_discrepancy_cases');
+
+  if (cases[0]) {
+    const { lines } = await succeed<{ lines: unknown[] }>('get_discrepancy_case', { caseId: cases[0].id });
+    assert.ok(lines.length > 0);
+  }
 });
 
 test('a Price Release from creation to review and back', async (context) => {

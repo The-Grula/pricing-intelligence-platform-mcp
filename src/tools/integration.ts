@@ -10,6 +10,7 @@ const guides = {
   'first-price-lookup': 'token, IDs, request, response, and why a lookup finds no price or an unexpected one',
   caching: 'how long a price holds, Pricing Version, and webhooks with their signature check',
   'price-releases': 'preparing, testing, reviewing, publishing and undoing price changes through the API',
+  'sales-checks': 'sending order and invoice lines, credit notes and cancellations, and reading Discrepancy Cases',
   'errors-and-retries': 'status codes, problem details, idempotency keys, rate limits and paging',
   'dotnet-sdk': 'setting up the NuGet package, and what it does not cover',
 } as const;
@@ -22,6 +23,8 @@ const apiWords: [RegExp, string][] = [
   [/look(ing)?[ -]?ups?/i, 'by price drivers'],
   [/driver values?/i, 'driver-items'],
   [/margin[ -]?floors?/i, 'margin-floors'],
+  [/discrepanc(y|ies)|wrong prices?|charged/i, 'discrepancy-cases sales-checks'],
+  [/order lines?|invoices?|sales[ -]?lines?/i, 'sales-lines'],
   [/tokens?/i, 'personal-access-tokens'],
 ];
 

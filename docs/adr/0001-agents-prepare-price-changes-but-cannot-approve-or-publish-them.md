@@ -10,6 +10,8 @@ An agent picks tools by itself, and it reads text that others wrote: code, web p
 
 The same goes for Price Tests, which hold up a Price Release that changes an agreed price. The server can run them, but it can't accept a difference, and it can't create, change or delete a Price Test. An agent that could change the Expected Price could get its own price through.
 
+It is the same with Discrepancy Cases. The server shows them, but it can't decide one, change its owner or send Sales Lines. Whether a customer was charged wrongly is a question about money between two companies, and a person has to answer for it.
+
 The tools are also few and written by hand, in the words of the glossary. Every tool takes up room in the agent's context, and similar ones get mixed up.
 
 ## Considered Options
@@ -20,6 +22,6 @@ The tools are also few and written by hand, in the words of the glossary. Every 
 
 ## Consequences
 
-- A person always has to open Grula to approve and publish, and to accept a difference from a Price Test.
+- A person always has to open Grula to approve and publish, to accept a difference from a Price Test, and to decide a Discrepancy Case.
 - This only limits the server. An agent that can also run commands can use the same token with the command line or `curl`. The real limit is the Role: a token of an Editor can't approve or publish.
 - `test/setup.test.ts` lists every tool, so adding one is a deliberate step.

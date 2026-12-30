@@ -4,9 +4,10 @@ Connects AI agents such as Claude Code, Cursor and GitHub Copilot to the [Grula 
 
 - **write the integration**: find API operations, read their exact contracts, and read guides on lookups, caching, webhooks and errors
 - **check it against real data**: look up prices and see how they came about, find driver values, and see which lookups found no price
+- **explain wrong prices**: see where an order or invoice charged something other than agreed, and what the agreed price was
 - **prepare price changes**: put them in a Price Release, test them against agreed prices, and submit it for review
 
-It can't approve or publish a Price Release, accept a difference from a Price Test, or change live prices directly. A person does that in Grula.
+It can't approve or publish a Price Release, accept a difference from a Price Test, decide a Discrepancy Case, or change live prices directly. A person does that in Grula.
 
 It runs on your computer and needs Node.js 22 or newer.
 
@@ -71,6 +72,10 @@ The agent can do what your Role allows, within its tools. To only read, use a to
 
 > Why does client ACME GmbH pay 95 EUR for product ABC?
 
+> Where did invoices charge the wrong price this month, and why?
+
+> Send the orders of this shop to Grula's sales checks.
+
 > Prepare a Price Release that raises the EUR price of product ABC to 105 on 1 January.
 
 Lookups that the agent makes are real ones. They are recorded in your Organization's lookup analytics.
@@ -98,6 +103,7 @@ With only one Environment, reading uses it without asking. Creating or changing 
 | `find_driver_values`, `find_price_lists`, `find_price_adjustments` | What prices are made of |
 | `list_price_releases`, `get_price_release` | See Price Releases |
 | `run_price_tests` | Compare agreed prices with live ones, or with those of a Price Release |
+| `list_discrepancy_cases`, `get_discrepancy_case` | Wrong prices in orders and invoices. Only for reading |
 | `create_price_release`, `edit_price_release`, `refresh_price_release`, `submit_price_release`, `withdraw_price_release` | Prepare one and submit it |
 | `save_price_list_in_release`, `save_price_adjustment_in_release`, `change_many_prices_in_release`, `end_in_release`, `remove_change_from_release` | Change what is in it |
 | `preview_price_file_in_release`, `import_price_file_into_release` | Import a CSV file from the project folder |
